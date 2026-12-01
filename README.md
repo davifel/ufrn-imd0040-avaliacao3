@@ -121,4 +121,4 @@ O arquivo `diagrama.puml` contém o diagrama PlantUML com classes, heranças, as
 |------|-----------|
 | Davi Andrade Trindade | 20250033320 |
 | Davi Felipe de Macedo Pinheiro | 20240001420 |
-| Gabriel Borges | - |
+| Gabriel Borges | 20240001331 |
