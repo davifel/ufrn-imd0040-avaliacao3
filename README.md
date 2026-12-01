@@ -1,6 +1,6 @@
 # Sistema para Cinema — POO
 
-Projeto Java de terminal desenvolvido a partir da base fornecida (`Filme`, `Bilheteria`, `Sala`, `SalaNormal`, `SalaVIP`, `SalaDBOX` e `RepositorioFilmes`).
+Trabalho da Unidade 03 de Linguagem de Programação II (IMD0040) — UFRN. Aplicação de console que gerencia um cinema (CRUD de filmes, ingressos, lanchonete e clientes) com foco em Programação Orientada a Objetos.
 
 ## Requisitos
 - Java 17 ou superior.
@@ -114,3 +114,11 @@ A oferta de combo é apresentada aleatoriamente (50% de chance) em sessões VIP 
 
 ## Diagrama UML
 O arquivo `diagrama.puml` contém o diagrama PlantUML com classes, heranças, associações e multiplicidades.
+
+## Componentes
+
+| Nome | Matrícula |
+|------|-----------|
+| Davi Andrade Trindade | 20250033320 |
+| Davi Felipe de Macedo Pinheiro | 20240001420 |
+| Gabriel Borges | - |
