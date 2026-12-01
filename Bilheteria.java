@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDateTime;
 
 /** Gerencia o CRUD de filmes em cartaz e suas salas, com persistência em arquivo. */
 public class Bilheteria {
@@ -102,6 +103,12 @@ public class Bilheteria {
         boolean ok = s.reservar(qtd);
         if (ok) salvar();
         return ok;
+    }
+
+    public List<Filme> recomendarPara(Cliente cliente) {
+        List<Filme> resultado = new ArrayList<>();
+        for (Filme f : listarEmCartaz()) if (cliente.prefere(f)) resultado.add(f);
+        return resultado;
     }
 
     private Filme exigirFilme(int id) {
