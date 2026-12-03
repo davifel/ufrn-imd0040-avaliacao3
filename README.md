@@ -79,7 +79,7 @@ A oferta de combo é apresentada aleatoriamente (50% de chance) em sessões VIP 
 19. Ações administrativas exigem perfil Admin.
 20. O preço de ingresso varia por tipo de sala e suporte a 3D.
 
-## Funcionalidades (mais de 15)
+## Funcionalidades
 1. Cadastro de cliente.
 2. Login de cliente.
 3. Login administrativo predefinido.
