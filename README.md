@@ -6,7 +6,7 @@
 | Davi Felipe de Macedo Pinheiro | 20240001420 |
 | Gabriel Bruno dos Santos Borges | 20240001331 |
 
-**Repositório:** _(preencher com o link do GitHub)_
+**Repositório:** https://github.com/davifel/ufrn-imd0040-avaliacao3/tree/main
 
 Trabalho da **Unidade 03** de Linguagem de Programação II (IMD0040) — UFRN.
 Aplicação de console que gerencia um cinema (filmes, sessões, venda de
