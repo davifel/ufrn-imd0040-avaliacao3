@@ -1,0 +1,342 @@
+@startuml diagrama_uml
+top to bottom direction
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+hide empty members
+
+' =====================================================================
+' Domínio
+' =====================================================================
+package "cinema.dominio" {
+
+  ' ---------------- Usuários (autenticação/autorização) ----------------
+  class Usuario {
+    -nome : String
+    -email : String
+    -tipo : TipoUsuario
+    -generosPreferidos : List<Genero>
+    -codigoAdmin : String
+    +perfil() : String
+    +permissoes() : Set<Permissao>
+    +prefere(Filme) : boolean
+    +autenticar(senha) : boolean
+    +possui(Permissao) : boolean
+    +exigir(Permissao) : void
+  }
+
+  class Credencial {
+    -salt : String
+    -hash : String
+    {static} +criar(senha) : Credencial
+    {static} +restaurar(salt, hash) : Credencial
+    +confere(senha) : boolean
+  }
+
+  ' ---------------- Filmes e sessões ----------------
+  class Filme {
+    -id : int
+    -titulo : String
+    -genero : Genero
+    -classificacao : int
+    -duracao : int
+    -status : StatusFilme
+    +adicionarSessao(Sala) : void
+    +buscarSessao(id) : Sala
+    +alterarStatus(StatusFilme) : void
+    +exigirVendaPermitida() : void
+    +temSessaoEmAndamento(agora) : boolean
+    +setGenero(Genero) : void
+  }
+
+  class Sala {
+    -id : int
+    -numero : int
+    -lugaresMax : int
+    -lugares : int
+    -horario : LocalTime
+    -tresD : boolean
+    -tipo : TipoSala
+    -comAtendimento : boolean
+    +getTipo() : TipoSala
+    +precoIngresso() : double
+    +elegivelOfertaCombo() : boolean
+    +aceita(Genero) : boolean
+    +reservar(qtd) : void
+    +liberar(qtd) : void
+    +emAndamento(agora, duracao) : boolean
+    +conflitaCom(Sala, dur1, dur2) : boolean
+  }
+
+  ' ---------------- Compra (estado dinâmico) ----------------
+  class Compra {
+    -id : int
+    -dataHora : LocalDateTime
+    -desconto : double
+    -ofertaAplicada : boolean
+    -estado : StatusCompra
+    -totalPago : double
+    +adicionarIngresso(Ingresso) : void
+    +adicionarLanche(ItemLanchonete) : void
+    +aplicarDescontoOferta(valor) : void
+    +totalBase() : double
+    +aguardarPagamento() : void
+    +pagar(Pagamento) : double
+    +cancelar() : void
+    +estornar() : void
+  }
+
+  class Ingresso {
+    -quantidade : int
+    -precoUnitario : double
+    +subtotal() : double
+  }
+
+  ' ---------------- Pagamento (polimorfismo) ----------------
+  abstract class Pagamento {
+    -valorBase : double
+    {abstract} +forma() : FormaPagamento
+    {abstract} +calcularTotal() : double
+    {abstract} +descricao() : String
+  }
+
+  class PagamentoAVista {
+    {static} +DESCONTO : double
+    +calcularTotal() : double
+  }
+
+  class PagamentoCartao {
+    -parcelas : int
+    +valorParcela() : double
+    +calcularTotal() : double
+  }
+
+  ' ---------------- Lanchonete ----------------
+  class Lanchonete {
+    +buscar(Produto, Tamanho) : ItemLanchonete
+    +alterarPreco(Produto, Tamanho, preco) : void
+    +adicionarCombo(Combo) : void
+    +combosAtivos(LocalDate) : List<Combo>
+  }
+
+  class ItemLanchonete {
+    -produto : Produto
+    -tamanho : Tamanho
+    -preco : double
+    +copia() : ItemLanchonete
+  }
+
+  class Combo {
+    -nome : String
+    -precoPromocional : double
+    -inicio : LocalDate
+    -fim : LocalDate
+    +redefinirPromocao(preco, inicio, fim) : void
+    +estaAtivo(LocalDate) : boolean
+    +economia() : double
+  }
+}
+
+' =====================================================================
+' Serviço, persistência e interface
+' =====================================================================
+package "cinema.servico" {
+  class Cinema <<service>> {
+    -relogio : Clock
+    -sorteioOferta : BooleanSupplier
+    +cadastrarCliente(...) : Usuario
+    +login(email, senha) : Usuario
+    +cadastrarFilme(Usuario, ...) : Filme
+    +adicionarSessao(Usuario, idFilme, fabrica) : Sala
+    +adicionarIngressos(Compra, idFilme, idSala, qtd) : Ingresso
+    +ofertaCombo(Compra, Sala) : Optional<Combo>
+    +aplicarOfertaCombo(Compra, Combo, Ingresso) : double
+    +pagarCompra(Compra, Pagamento) : double
+    +cancelarCompra(Compra) : void
+    +estornarCompra(Usuario, idCompra) : Compra
+    +relatorioOcupacao(Usuario) : List<String>
+    +faturamento(Usuario) : double
+  }
+}
+
+package "cinema.persistencia" {
+  class Repositorio <<repository>> {
+    +salvar(Cinema) : void
+    +carregar(Clock, BooleanSupplier) : Cinema
+  }
+}
+
+package "cinema.ui" {
+  class Aplicacao <<controller>> {
+    +iniciar() : void
+  }
+
+  class Console {
+    +texto(rotulo) : String
+    +inteiro(rotulo) : int
+    +confirmar(rotulo) : boolean
+    +escolher(rotulo, valores) : E
+  }
+}
+
+class Main
+
+' =====================================================================
+' Enumerações
+' =====================================================================
+package "cinema.enums" {
+  enum TipoUsuario {
+    CLIENTE
+    ADMIN
+  }
+
+  enum Genero {
+    ACAO
+    TERROR
+    FICCAO_CIENTIFICA
+    SUSPENSE
+    AVENTURA
+    FANTASIA
+    COMEDIA
+    DRAMA
+    ROMANCE
+    ANIMACAO
+    MUSICAL
+    DOCUMENTARIO
+    +isIntenso() : boolean
+  }
+
+  enum StatusFilme {
+    PREVENDA
+    EXIBICAO
+    FINALIZADO
+    +podeMudarPara(StatusFilme) : boolean
+  }
+
+  enum StatusCompra {
+    ABERTA
+    AGUARDANDO_PAGAMENTO
+    PAGA
+    CANCELADA
+    ESTORNADA
+  }
+
+  enum Permissao {
+    COMPRAR_INGRESSOS
+    RECEBER_RECOMENDACOES
+    GERENCIAR_FILMES
+    GERENCIAR_SESSOES
+    GERENCIAR_LANCHONETE
+    VER_RELATORIOS
+    ESTORNAR_QUALQUER_COMPRA
+  }
+
+  enum Produto {
+    PIPOCA
+    REFRIGERANTE
+  }
+
+  enum Tamanho {
+    P
+    M
+    G
+  }
+
+  enum TipoSala {
+    NORMAL
+    VIP
+    DBOX
+    {abstract} +calcularPreco(base, matine, atendimento) : double
+  }
+
+  enum FormaPagamento {
+    A_VISTA
+    CARTAO
+  }
+}
+
+' =====================================================================
+' Exceções
+' =====================================================================
+package "cinema.excecoes" {
+  class CinemaException
+  class DadosInvalidosException
+  class EntidadeNaoEncontradaException
+  class AutenticacaoException
+  class AcessoNegadoException
+  class TransicaoInvalidaException
+  class LugaresInsuficientesException
+  class SalaIncompativelException
+  class ConflitoDeHorarioException
+  class SessaoEmAndamentoException
+  class FilmeIndisponivelException
+  class OperacaoNaoPermitidaException
+  class PersistenciaException
+}
+
+class RuntimeException
+
+RuntimeException <|-- CinemaException
+CinemaException <|-- DadosInvalidosException
+CinemaException <|-- EntidadeNaoEncontradaException
+CinemaException <|-- AutenticacaoException
+CinemaException <|-- AcessoNegadoException
+CinemaException <|-- TransicaoInvalidaException
+CinemaException <|-- LugaresInsuficientesException
+CinemaException <|-- SalaIncompativelException
+CinemaException <|-- ConflitoDeHorarioException
+CinemaException <|-- SessaoEmAndamentoException
+CinemaException <|-- FilmeIndisponivelException
+CinemaException <|-- OperacaoNaoPermitidaException
+CinemaException <|-- PersistenciaException
+
+' =====================================================================
+' Relacionamentos
+' =====================================================================
+
+' Usuários
+Usuario --> TipoUsuario : perfil
+Usuario "1" *-- "1" Credencial
+Usuario ..> Permissao
+
+' Filmes e sessões
+Sala --> TipoSala : tipo
+Filme "1" *-- "0..*" Sala : sessões
+Filme --> Genero
+Filme --> StatusFilme
+
+' Compra
+Compra "0..*" --> "1" Usuario : comprador
+Compra "1" *-- "0..*" Ingresso
+Compra "1" *-- "0..*" ItemLanchonete : cópias congeladas
+Compra "1" --> "0..1" Pagamento
+Compra --> StatusCompra
+Ingresso "0..*" --> "1" Filme
+Ingresso "0..*" --> "1" Sala
+
+' Pagamento
+Pagamento <|-- PagamentoAVista
+Pagamento <|-- PagamentoCartao
+Pagamento ..> FormaPagamento
+
+' Lanchonete
+Lanchonete "1" *-- "6" ItemLanchonete : cardápio
+Lanchonete "1" *-- "0..*" Combo
+Combo "0..*" --> "1" ItemLanchonete : pipoca
+Combo "0..*" --> "1" ItemLanchonete : refrigerante
+ItemLanchonete --> Produto
+ItemLanchonete --> Tamanho
+
+' Serviço, persistência e interface
+Cinema "1" o-- "0..*" Usuario
+Cinema "1" o-- "0..*" Filme
+Cinema "1" *-- "1" Lanchonete
+Cinema "1" o-- "0..*" Compra : histórico
+Repositorio ..> Cinema : salva/carrega
+Aplicacao --> Cinema
+Aplicacao --> Repositorio
+Aplicacao --> Console
+Main ..> Aplicacao
+
+@enduml

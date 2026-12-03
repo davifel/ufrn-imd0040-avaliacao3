@@ -1,0 +1,14 @@
+# Dados gerados em runtime (mantém o data/.gitkeep)
+data/*.txt
+data/*.tmp
+
+# Build Java
+out/
+*.class
+
+# Ferramentas / IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
