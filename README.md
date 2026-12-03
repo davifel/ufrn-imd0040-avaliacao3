@@ -37,6 +37,8 @@ automaticamente na próxima execução.
 **Acesso administrativo predefinido:** `admin@cinema.com` / `admin123`.
 Clientes se cadastram pelo menu inicial.
 
+Funcionou apenas selecionar a pasta dentro do IntelliJ para criar o ambiente de testes.
+
 ### Testes e demonstração
 
 ```bash
