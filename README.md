@@ -2,6 +2,14 @@
 
 Trabalho da Unidade 03 de Linguagem de Programação II (IMD0040) — UFRN. Aplicação de console que gerencia um cinema (CRUD de filmes, ingressos, lanchonete e clientes) com foco em Programação Orientada a Objetos.
 
+## Componentes
+
+| Nome | Matrícula |
+|------|-----------|
+| Davi Andrade Trindade | 20250033320 |
+| Davi Felipe de Macedo Pinheiro | 20240001420 |
+| Gabriel Bruno dos Santos Borges | 20240001331 |
+
 ## Requisitos
 - Java 17 ou superior.
 - Não utiliza bibliotecas externas.
@@ -114,11 +122,3 @@ A oferta de combo é apresentada aleatoriamente (50% de chance) em sessões VIP 
 
 ## Diagrama UML
 O arquivo `diagrama.puml` contém o diagrama PlantUML com classes, heranças, associações e multiplicidades.
-
-## Componentes
-
-| Nome | Matrícula |
-|------|-----------|
-| Davi Andrade Trindade | 20250033320 |
-| Davi Felipe de Macedo Pinheiro | 20240001420 |
-| Gabriel Bruno dos Santos Borges | 20240001331 |
