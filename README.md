@@ -2,6 +2,8 @@
 
 Trabalho da Unidade 03 de Linguagem de Programação II (IMD0040) — UFRN. Aplicação de console que gerencia um cinema (CRUD de filmes, ingressos, lanchonete e clientes) com foco em Programação Orientada a Objetos.
 
+Link Repositório: https://github.com/davifel/ufrn-imd0040-avaliacao3
+
 ## Componentes
 
 | Nome | Matrícula |
